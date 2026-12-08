@@ -13,8 +13,8 @@ const netFixture = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><net 
 
 const delegationFixture = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><delegation xmlns="http://www.arin.net/regrws/core/v1" xmlns:ns2="http://www.arin.net/regrws/ttl/v1"><delegationKeys><delegationKey><algorithm name="ECDSA Curve P-256 with SHA-256">13</algorithm><digest>2935C3B989F1B43F47CCBE08DC45D0F827D359E15E8CD1EA1EC2D8398022A1D8</digest><digestType name="SHA-256">2</digestType><keyTag>2371</keyTag><ns2:ttl>3600</ns2:ttl></delegationKey></delegationKeys><name>104.161.23.in-addr.arpa.</name><nameservers><nameserver>NS.YSUN.CO</nameserver><nameserver>NS.YSUN.FR</nameserver><nameserver>NS.YSUN.JP</nameserver><nameserver>NS.YSUN.US</nameserver></nameservers></delegation>`
 
-// production simple reassignment from issue 7, it carries customerHandle
-// in place of orgHandle
+// simple reassignment shape contributed with pr 8 for issue 7, it carries
+// customerHandle in place of orgHandle
 
 const netFixtureSimpleReassignment = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><net xmlns="http://www.arin.net/regrws/core/v1" xmlns:ns2="http://www.arin.net/regrws/messages/v1"><pocLinks/><customerHandle>C11787786</customerHandle><netBlocks><netBlock><cidrLength>40</cidrLength><description>Reassigned</description><endAddress>2604:8080:30FF:FFFF:FFFF:FFFF:FFFF:FFFF</endAddress><startAddress>2604:8080:3000:0000:0000:0000:0000:0000</startAddress><type>S</type></netBlock></netBlocks><handle>NET6-2604-8080-3000-1</handle><netName>SUPABASE-EXPERIMENTAL-AWS-01</netName><originASes/><parentNetHandle>NET6-2604-8080-1</parentNetHandle><registrationDate>2026-12-07T09:24:02-05:00</registrationDate><version>6</version></net>`
 
