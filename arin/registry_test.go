@@ -1,8 +1,11 @@
 package arin
 
 import (
+	"bytes"
 	"encoding/xml"
+	"io"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -143,5 +146,97 @@ func TestDelegationRoundTrips(t *testing.T) {
 	back.XMLName = d.XMLName
 	if !reflect.DeepEqual(d, back) {
 		t.Fatalf("round trip mismatch\nfirst: %+v\nback:  %+v", d, back)
+	}
+}
+
+const coreNS = "http://www.arin.net/regrws/core/v1"
+
+// elements lists every element and attribute of doc as a path with its
+// trimmed text, sorted, namespaces resolved and core elided
+func elements(t *testing.T, doc []byte) []string {
+	t.Helper()
+	d := xml.NewDecoder(bytes.NewReader(doc))
+	var path []string
+	var text strings.Builder
+	var out []string
+	for {
+		tok, err := d.Token()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		switch v := tok.(type) {
+		case xml.StartElement:
+			name := v.Name.Local
+			if v.Name.Space != coreNS {
+				name = v.Name.Space + " " + name
+			}
+			path = append(path, name)
+			text.Reset()
+			for _, a := range v.Attr {
+				if a.Name.Space == "xmlns" || a.Name.Local == "xmlns" {
+					continue
+				}
+				out = append(out, strings.Join(path, "/")+"@"+a.Name.Local+"="+a.Value)
+			}
+		case xml.CharData:
+			text.Write(v)
+		case xml.EndElement:
+			out = append(out, strings.Join(path, "/")+"="+strings.TrimSpace(text.String()))
+			text.Reset()
+			path = path[:len(path)-1]
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// sortedDiff returns the entries of want missing from got and the entries
+// of got missing from want, counting duplicates
+func sortedDiff(want, got []string) (missing, extra []string) {
+	i, j := 0, 0
+	for i < len(want) && j < len(got) {
+		switch {
+		case want[i] == got[j]:
+			i++
+			j++
+		case want[i] < got[j]:
+			missing = append(missing, want[i])
+			i++
+		default:
+			extra = append(extra, got[j])
+			j++
+		}
+	}
+	return append(missing, want[i:]...), append(extra, got[j:]...)
+}
+
+// updates send back the decoded object, so every element and attribute of
+// a captured get has to survive decode and encode, the round trip tests go
+// through the types both ways and cannot see a field the types drop
+func TestRegistryEchoKeepsEveryElement(t *testing.T) {
+	for name, tc := range map[string]struct {
+		fixture string
+		v       any
+	}{
+		"net direct":              {netFixture, &Net{}},
+		"net simple reassignment": {netFixtureSimpleReassignment, &Net{}},
+		"delegation":              {delegationFixture, &Delegation{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if err := xml.Unmarshal([]byte(tc.fixture), tc.v); err != nil {
+				t.Fatal(err)
+			}
+			out, err := xml.Marshal(tc.v)
+			if err != nil {
+				t.Fatal(err)
+			}
+			missing, extra := sortedDiff(elements(t, []byte(tc.fixture)), elements(t, out))
+			if len(missing) > 0 || len(extra) > 0 {
+				t.Fatalf("echo drops %q and adds %q", missing, extra)
+			}
+		})
 	}
 }
