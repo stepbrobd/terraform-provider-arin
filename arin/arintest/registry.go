@@ -102,14 +102,15 @@ func (s *Server) net(w http.ResponseWriter, r *http.Request, handle string) {
 			s.fail(w, http.StatusBadRequest, arin.CodeSchemaValidation, err.Error())
 			return
 		}
-		// net blocks are server assigned and immutable
-		if in.NetBlocks != nil && !reflect.DeepEqual(in.NetBlocks, existing.NetBlocks) {
+		// arin rejects a net modify that alters or omits any of these, per
+		// the net payload docs, a dropped customerHandle is issue 7
+		if !reflect.DeepEqual(in.NetBlocks, existing.NetBlocks) {
 			s.fail(w, http.StatusBadRequest, arin.CodeEntityValidation, "netBlocks: This element cannot be modified.")
 			return
 		}
-		// arin rejects a net modify that alters or omits these, a dropped
-		// customerHandle is the failure of issue 7
 		for _, f := range []struct{ name, got, want string }{
+			{"handle", in.Handle, existing.Handle},
+			{"registrationDate", in.RegistrationDate, existing.RegistrationDate},
 			{"orgHandle", in.OrgHandle, existing.OrgHandle},
 			{"customerHandle", in.CustomerHandle, existing.CustomerHandle},
 			{"parentNetHandle", in.ParentNetHandle, existing.ParentNetHandle},
