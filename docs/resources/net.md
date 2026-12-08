@@ -27,6 +27,7 @@ updatable; allocation, reassignment, and removal stay in ARIN Online.
 
 ### Read-Only
 
+- `customer_handle` (String)
 - `net_blocks` (Attributes List) (see
   [below for nested schema](#nestedatt--net_blocks))
 - `org_handle` (String)

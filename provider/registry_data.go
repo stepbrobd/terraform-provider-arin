@@ -44,6 +44,7 @@ func (d *netData) Schema(_ context.Context, _ datasource.SchemaRequest, resp *da
 			"net_name":          schema.StringAttribute{Computed: true},
 			"comment":           schema.ListAttribute{Computed: true, ElementType: types.StringType},
 			"org_handle":        schema.StringAttribute{Computed: true},
+			"customer_handle":   schema.StringAttribute{Computed: true},
 			"parent_net_handle": schema.StringAttribute{Computed: true},
 			"version":           schema.Int64Attribute{Computed: true},
 			"registration_date": schema.StringAttribute{Computed: true},
