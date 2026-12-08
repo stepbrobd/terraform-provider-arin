@@ -54,11 +54,10 @@ func TestIRRLifecycle(t *testing.T) {
 		OriginAS: "AS64497",
 		PocLinks: []arin.PocLinkRef{{Function: "AD", Handle: "EXA-ARIN"}},
 	})
-	var aerr *arin.Error
 	if err == nil {
 		t.Fatal("client-supplied pocLinks accepted")
 	}
-	if errors.As(err, &aerr) {
+	if aerr, ok := errors.AsType[*arin.Error](err); ok {
 		if aerr.Code != arin.CodeEntityValidation {
 			t.Fatalf("err code = %q", aerr.Code)
 		}
