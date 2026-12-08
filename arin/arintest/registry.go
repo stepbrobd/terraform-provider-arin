@@ -107,6 +107,22 @@ func (s *Server) net(w http.ResponseWriter, r *http.Request, handle string) {
 			s.fail(w, http.StatusBadRequest, arin.CodeEntityValidation, "netBlocks: This element cannot be modified.")
 			return
 		}
+		// arin rejects a net modify that alters or omits these, a dropped
+		// customerHandle is the failure of issue 7
+		for _, f := range []struct{ name, got, want string }{
+			{"orgHandle", in.OrgHandle, existing.OrgHandle},
+			{"customerHandle", in.CustomerHandle, existing.CustomerHandle},
+			{"parentNetHandle", in.ParentNetHandle, existing.ParentNetHandle},
+		} {
+			if f.got != f.want {
+				s.fail(w, http.StatusBadRequest, arin.CodeBadRequest, f.name+": This element cannot be modified.")
+				return
+			}
+		}
+		if in.Version != existing.Version {
+			s.fail(w, http.StatusBadRequest, arin.CodeBadRequest, "version: This element cannot be modified.")
+			return
+		}
 		out := existing
 		out.NetName = in.NetName
 		out.Comment = in.Comment

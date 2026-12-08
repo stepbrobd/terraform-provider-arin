@@ -39,6 +39,7 @@ type Net struct {
 	Handle           string      `xml:"handle,omitempty"`
 	NetName          string      `xml:"netName,omitempty"`
 	OrgHandle        string      `xml:"orgHandle,omitempty"`
+	CustomerHandle   string      `xml:"customerHandle,omitempty"`
 	OriginASes       *OriginASes `xml:"originASes,omitempty"`
 	ParentNetHandle  string      `xml:"parentNetHandle,omitempty"`
 	RegistrationDate string      `xml:"registrationDate,omitempty"`

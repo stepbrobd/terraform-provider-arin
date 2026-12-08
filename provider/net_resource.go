@@ -36,6 +36,7 @@ type netModel struct {
 	NetName          types.String `tfsdk:"net_name"`
 	Comment          types.List   `tfsdk:"comment"`
 	OrgHandle        types.String `tfsdk:"org_handle"`
+	CustomerHandle   types.String `tfsdk:"customer_handle"`
 	ParentNetHandle  types.String `tfsdk:"parent_net_handle"`
 	Version          types.Int64  `tfsdk:"version"`
 	RegistrationDate types.String `tfsdk:"registration_date"`
@@ -82,6 +83,7 @@ func (r *netResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 				Description: "Public comment lines. Per RFC 9092 the geofeed URL lives here as a line of the form: Geofeed https://example.com/geofeed.csv",
 			},
 			"org_handle":        schema.StringAttribute{Computed: true},
+			"customer_handle":   schema.StringAttribute{Computed: true},
 			"parent_net_handle": schema.StringAttribute{Computed: true},
 			"version":           schema.Int64Attribute{Computed: true},
 			"registration_date": schema.StringAttribute{Computed: true},
@@ -102,6 +104,7 @@ func (m *netModel) refresh(n *arin.Net) {
 	m.NetName = types.StringValue(n.NetName)
 	m.Comment = mergeList(m.Comment, n.Comment.Strings())
 	m.OrgHandle = types.StringValue(n.OrgHandle)
+	m.CustomerHandle = types.StringValue(n.CustomerHandle)
 	m.ParentNetHandle = types.StringValue(n.ParentNetHandle)
 	m.Version = types.Int64Value(n.Version)
 	m.RegistrationDate = types.StringValue(n.RegistrationDate)

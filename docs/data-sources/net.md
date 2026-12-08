@@ -21,6 +21,7 @@ One registry NET by handle.
 ### Read-Only
 
 - `comment` (List of String)
+- `customer_handle` (String)
 - `net_blocks` (Attributes List) (see
   [below for nested schema](#nestedatt--net_blocks))
 - `net_name` (String)
