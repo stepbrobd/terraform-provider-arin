@@ -43,7 +43,7 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - uses: crazy-max/ghaction-import-gpg@v7.0.0
+      - uses: crazy-max/ghaction-import-gpg@v7.1.0
         if: env.skip != 'true'
         id: gpg
         with:
